@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Global styles */
+html,
+body {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-slate-950 text-slate-50 font-sans;
+}
+
+/* Custom gradient background */
+.page-gradient {
+  background:
+    radial-gradient(circle at top, rgba(56, 189, 248, 0.18), transparent 55%),
+    radial-gradient(circle at bottom, rgba(129, 140, 248, 0.16), transparent 55%),
+    radial-gradient(circle at right, rgba(45, 212, 191, 0.12), transparent 55%);
+}
+
+.glass-panel {
+  @apply bg-slate-900/60 border border-slate-700/60 shadow-soft-glass backdrop-blur-xl;
+}
+
+.section-padding {
+  @apply py-16 sm:py-20 lg:py-24;
+}
+
+.section-title {
+  @apply text-xl sm:text-2xl md:text-3xl font-semibold tracking-tight;
+}
+
+.section-eyebrow {
+  @apply text-xs uppercase tracking-[0.22em] text-slate-400 font-medium;
+}
+
+.tag-pill {
+  @apply inline-flex items-center rounded-full border border-slate-700/70 bg-slate-900/70 px-3 py-1 text-xs font-medium text-slate-200;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center rounded-full bg-gradient-to-r from-brand-500 to-brand-600 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:shadow-xl hover:shadow-cyan-400/30 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950;
+}
+
+.btn-ghost {
+  @apply inline-flex items-center justify-center rounded-full border border-slate-700/80 bg-slate-900/60 px-5 py-2.5 text-sm font-semibold text-slate-100 shadow-sm shadow-slate-900/60 transition hover:border-slate-500 hover:bg-slate-900/90 hover:-translate-y-0.5;
+}
+
