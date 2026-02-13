@@ -54,7 +54,7 @@ const ProjectCard = ({ project }) => {
         <a
           href={project.href}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="inline-flex items-center gap-2 text-cyan-300 transition group-hover:text-cyan-200"
           aria-label={`${project.ctaLabel} for ${project.title}`}
         >

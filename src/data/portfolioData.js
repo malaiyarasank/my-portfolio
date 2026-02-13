@@ -6,7 +6,7 @@ export const personalInfo = {
   headline: "Software Developer with Strong Java & Full-Stack Fundamentals",
   location: "Thanjavur, India",
   email: "malaiyarasank7@gmail.com",
-  github: "https://github.com/malai-athelete",
+  github: "https://github.com/malaiyarasank",
   linkedin: "https://www.linkedin.com/in/malaiyarasank2004"
 };
 
@@ -52,7 +52,7 @@ export const projects = [
       "Focused on performance and responsiveness to ensure smooth updates even on low-end devices."
     ],
     ctaLabel: "View on GitHub",
-    href: "https://github.com/malai-athelete"
+    href: "https://github.com/malaiyarasank"
   },
   {
     title: "Earth Layers Exploration VR Simulator",
@@ -66,7 +66,7 @@ export const projects = [
       "Optimized performance for smooth VR rendering and reduced motion sickness."
     ],
     ctaLabel: "View Details",
-    href: "https://github.com/malai-athelete"
+    href: "https://github.com/malaiyarasank"
   }
 ];
 

@@ -73,9 +73,11 @@ export const Hero = () => {
             <a href="#projects" className="btn-primary">
               View Projects
             </a>
+            {/* Resume link: download attribute forces file download instead of opening in tab */}
             <a
-              href="/Malaiyarasan-K-Resume.pdf"
-              className="btn-ghost"
+              href="/resume.pdf"
+              download="Malaiyarasan_K_Resume.pdf"
+              className="btn-ghost rounded-full transition duration-300 hover:-translate-y-0.5 hover:border-cyan-400/50 hover:shadow-lg"
               aria-label="Download resume of Malaiyarasan K"
             >
               Download Resume

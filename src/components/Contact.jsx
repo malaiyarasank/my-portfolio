@@ -1,136 +1,239 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import emailjs from "@emailjs/browser";
 import { Section } from "./Layout";
 import { personalInfo } from "../data/portfolioData";
 
+// Environment Variables
+const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+
+// Initialize EmailJS once
+if (PUBLIC_KEY) {
+  emailjs.init(PUBLIC_KEY);
+}
+
+// Animation
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.45, ease: [0.22, 0.61, 0.36, 1] }
+    transition: { duration: 0.45 }
   }
 };
 
+// Email Validation
+const isValidEmail = (email) =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
 export const Contact = () => {
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    message: ""
+  });
+
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState("idle"); // idle | sending | success | error
+  const [statusMessage, setStatusMessage] = useState("");
+
+  // Handle Input Change
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
+  };
+
+  // Validate Form
+  const validate = () => {
+    const newErrors = {};
+    if (!formData.name.trim()) newErrors.name = "Name is required";
+    if (!formData.email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (!isValidEmail(formData.email)) {
+      newErrors.email = "Enter a valid email";
+    }
+    if (!formData.message.trim()) newErrors.message = "Message is required";
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  // Submit Handler
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
+      setStatus("error");
+      setStatusMessage("EmailJS is not configured correctly.");
+      return;
+    }
+
+    if (!validate()) return;
+
+    setStatus("sending");
+    setStatusMessage("");
+
+    try {
+      await emailjs.send(SERVICE_ID, TEMPLATE_ID, {
+        from_name: formData.name,
+        from_email: formData.email,
+        reply_to: formData.email,
+        message: formData.message
+      });
+
+      setStatus("success");
+      setStatusMessage("Message sent successfully! 🚀");
+
+      setFormData({
+        name: "",
+        email: "",
+        message: ""
+      });
+
+    } catch (error) {
+      console.error("EmailJS Error:", error);
+      setStatus("error");
+      setStatusMessage("Failed to send message. Please try again.");
+    }
+  };
+
+  const inputStyle =
+    "w-full rounded-lg border bg-slate-900 px-3 py-2 text-sm text-white outline-none transition focus:ring-2";
+
   return (
     <Section
       id="contact"
       eyebrow="Contact"
-      title="Let’s connect"
-      kicker="Open to internships and full-time software developer roles in both service and product-based companies."
+      title="Let's connect"
+      kicker="Open to internships and full-time opportunities."
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.1fr)]">
+      <div className="grid gap-8 lg:grid-cols-2">
+
+        {/* Direct Links */}
         <motion.div
+          variants={fadeUp}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-          variants={fadeUp}
-          className="glass-panel rounded-2xl p-6 sm:p-7"
+          viewport={{ once: true }}
+          className="rounded-2xl bg-slate-950/60 p-6"
         >
-          <h3 className="mb-4 text-sm font-semibold text-slate-50">
-            Direct links
+          <h3 className="mb-4 text-lg font-semibold text-white">
+            Direct Links
           </h3>
-          <div className="space-y-3 text-sm">
+
+          <div className="space-y-3">
             <a
               href={`mailto:${personalInfo.email}`}
-              className="flex items-center justify-between rounded-xl border border-slate-700/70 bg-slate-900/70 px-3 py-2 text-slate-200 transition hover:border-cyan-400/50 hover:bg-slate-900/90"
+              className="block rounded-lg border border-slate-700 px-4 py-2 text-slate-300 hover:border-cyan-400"
             >
-              <span>Email</span>
-              <span className="text-xs text-slate-400">
-                {personalInfo.email}
-              </span>
+              Email: {personalInfo.email}
             </a>
+
             <a
               href={personalInfo.github}
               target="_blank"
-              rel="noreferrer"
-              className="flex items-center justify-between rounded-xl border border-slate-700/70 bg-slate-900/70 px-3 py-2 text-slate-200 transition hover:border-cyan-400/50 hover:bg-slate-900/90"
+              rel="noopener noreferrer"
+              className="block rounded-lg border border-slate-700 px-4 py-2 text-slate-300 hover:border-cyan-400"
             >
-              <span>GitHub</span>
-              <span className="text-xs text-slate-400">
-                @malai-athelete ↗
-              </span>
+              GitHub ↗
             </a>
+
             <a
               href={personalInfo.linkedin}
               target="_blank"
-              rel="noreferrer"
-              className="flex items-center justify-between rounded-xl border border-slate-700/70 bg-slate-900/70 px-3 py-2 text-slate-200 transition hover:border-cyan-400/50 hover:bg-slate-900/90"
+              rel="noopener noreferrer"
+              className="block rounded-lg border border-slate-700 px-4 py-2 text-slate-300 hover:border-cyan-400"
             >
-              <span>LinkedIn</span>
-              <span className="text-xs text-slate-400">
-                /in/malaiyarasank2004 ↗
-              </span>
+              LinkedIn ↗
             </a>
           </div>
         </motion.div>
 
+        {/* Contact Form */}
         <motion.div
+          variants={fadeUp}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-          variants={fadeUp}
-          className="glass-panel rounded-2xl p-6 sm:p-7"
-          aria-label="Contact form"
+          viewport={{ once: true }}
+          className="rounded-2xl bg-slate-950/60 p-6"
         >
-          <h3 className="mb-4 text-sm font-semibold text-slate-50">
-            Quick message (UI only)
+          <h3 className="mb-4 text-lg font-semibold text-white">
+            Send a Message
           </h3>
-          <form
-            className="space-y-4"
-            onSubmit={(e) => {
-              // Prevent default submission since this is a UI-only form
-              e.preventDefault();
-            }}
-          >
-            <div className="space-y-1.5">
-              <label
-                htmlFor="name"
-                className="block text-xs font-medium text-slate-300"
-              >
-                Name
-              </label>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+
+            {/* Name */}
+            <div>
               <input
-                id="name"
-                name="name"
                 type="text"
-                className="w-full rounded-xl border border-slate-700/70 bg-slate-950/60 px-3 py-2 text-sm text-slate-50 shadow-sm shadow-slate-950/50 outline-none transition placeholder:text-slate-500 focus:border-cyan-400/70 focus:ring-1 focus:ring-cyan-400/70"
-                placeholder="Your name"
+                name="name"
+                placeholder="Your Name"
+                value={formData.name}
+                onChange={handleChange}
+                className={`${inputStyle} ${errors.name ? "border-red-500" : "border-slate-700"}`}
+                disabled={status === "sending"}
               />
+              {errors.name && (
+                <p className="mt-1 text-xs text-red-400">{errors.name}</p>
+              )}
             </div>
-            <div className="space-y-1.5">
-              <label
-                htmlFor="email"
-                className="block text-xs font-medium text-slate-300"
-              >
-                Email
-              </label>
+
+            {/* Email */}
+            <div>
               <input
-                id="email"
-                name="email"
                 type="email"
-                className="w-full rounded-xl border border-slate-700/70 bg-slate-950/60 px-3 py-2 text-sm text-slate-50 shadow-sm shadow-slate-950/50 outline-none transition placeholder:text-slate-500 focus:border-cyan-400/70 focus:ring-1 focus:ring-cyan-400/70"
-                placeholder="you@example.com"
+                name="email"
+                placeholder="Your Email"
+                value={formData.email}
+                onChange={handleChange}
+                className={`${inputStyle} ${errors.email ? "border-red-500" : "border-slate-700"}`}
+                disabled={status === "sending"}
               />
+              {errors.email && (
+                <p className="mt-1 text-xs text-red-400">{errors.email}</p>
+              )}
             </div>
-            <div className="space-y-1.5">
-              <label
-                htmlFor="message"
-                className="block text-xs font-medium text-slate-300"
-              >
-                Message
-              </label>
+
+            {/* Message */}
+            <div>
               <textarea
-                id="message"
                 name="message"
-                rows={4}
-                className="w-full resize-none rounded-xl border border-slate-700/70 bg-slate-950/60 px-3 py-2 text-sm text-slate-50 shadow-sm shadow-slate-950/50 outline-none transition placeholder:text-slate-500 focus:border-cyan-400/70 focus:ring-1 focus:ring-cyan-400/70"
-                placeholder="Tell me a bit about the opportunity or how I can help."
+                rows="4"
+                placeholder="Your Message"
+                value={formData.message}
+                onChange={handleChange}
+                className={`${inputStyle} ${errors.message ? "border-red-500" : "border-slate-700"}`}
+                disabled={status === "sending"}
               />
+              {errors.message && (
+                <p className="mt-1 text-xs text-red-400">{errors.message}</p>
+              )}
             </div>
-            <button type="submit" className="btn-primary w-full sm:w-auto">
-              Send (UI only)
+
+            {/* Status Message */}
+            {statusMessage && (
+              <p
+                className={`text-sm ${
+                  status === "success"
+                    ? "text-emerald-400"
+                    : "text-red-400"
+                }`}
+              >
+                {statusMessage}
+              </p>
+            )}
+
+            {/* Button */}
+            <button
+              type="submit"
+              disabled={status === "sending"}
+              className="w-full rounded-full bg-cyan-500 px-4 py-2 font-semibold text-black transition hover:bg-cyan-400 disabled:opacity-60"
+            >
+              {status === "sending" ? "Sending..." : "Send Message"}
             </button>
           </form>
         </motion.div>
@@ -138,5 +241,3 @@ export const Contact = () => {
     </Section>
   );
 };
-
-
