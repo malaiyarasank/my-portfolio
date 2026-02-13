@@ -5,7 +5,6 @@ node_modules/
 dist/
 
 # environment variables (VERY IMPORTANT)
-.env
 
 # logs
 npm-debug.log*
